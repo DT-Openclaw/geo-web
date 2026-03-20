@@ -3,85 +3,229 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GEO 检测工具</title>
+    <title>GEO 监测系统 v<span id="version">1.0.0</span></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+        .trend-stable { color: #6b7280; }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
     <header class="gradient-bg text-white py-6">
-        <div class="container mx-auto px-4">
-            <h1 class="text-2xl font-bold">GEO 检测工具</h1>
-            <p class="text-sm opacity-90">AI 模型可见性检测</p>
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">GEO AI 可见性监测系统</h1>
+                <p class="text-sm opacity-90">每15分钟自动扫描 · 持续迭代优化</p>
+            </div>
+            <div class="text-right">
+                <span class="bg-white/20 px-3 py-1 rounded text-sm">v<span id="version2">1.0.0</span></span>
+            </div>
         </div>
     </header>
+
     <main class="container mx-auto px-4 py-6">
-        <div class="bg-white rounded-lg shadow p-6">
-            <form id="scanForm" class="space-y-4">
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium mb-1">公司/品牌名称 *</label>
-                        <input type="text" id="brand" required class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: Tripo3D">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium mb-1">域名 *</label>
-                        <input type="text" id="domain" required class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: tripo3d.ai">
-                    </div>
+        <!-- 当前状态 -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">📊 当前状态</h2>
+                <span class="text-sm text-gray-500" id="lastUpdate">最后更新: -</span>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-4 mb-4">
+                <div class="bg-green-50 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-green-600" id="mentionRate">-%</div>
+                    <div class="text-sm text-gray-600">提及率</div>
+                    <div class="text-xs" id="mentionTrend">-</div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium mb-1">关键词 (用逗号分隔)</label>
-                    <input type="text" id="keywords" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: AI 3D, text to 3D">
+                <div class="bg-yellow-50 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-yellow-600" id="citationRate">-%</div>
+                    <div class="text-sm text-gray-600">引用率</div>
+                    <div class="text-xs" id="citationTrend">-</div>
                 </div>
-                <button type="submit" class="gradient-bg text-white px-6 py-3 rounded font-medium w-full">开始检测</button>
-            </form>
+                <div class="bg-purple-50 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-purple-600" id="recommendRate">-%</div>
+                    <div class="text-sm text-gray-600">推荐率</div>
+                    <div class="text-xs" id="recommendTrend">-</div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                    <div class="text-3xl font-bold text-blue-600" id="totalScans">-</div>
+                    <div class="text-sm text-gray-600">总扫描数</div>
+                    <div class="text-xs" id="scanTrend">-</div>
+                </div>
+            </div>
         </div>
-        <div id="result" class="mt-6 hidden">
-            <div class="bg-white rounded-lg shadow p-6">
-                <h3 class="font-bold text-lg mb-4">检测结果</h3>
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="bg-green-50 p-4 rounded text-center">
-                        <div class="text-2xl font-bold text-green-600" id="mentionRate">-</div>
-                        <div class="text-sm text-gray-600">提及率</div>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded text-center">
-                        <div class="text-2xl font-bold text-yellow-600" id="citationRate">-</div>
-                        <div class="text-sm text-gray-600">引用率</div>
-                    </div>
-                    <div class="bg-purple-50 p-4 rounded text-center">
-                        <div class="text-2xl font-bold text-purple-600" id="recommendRate">-</div>
-                        <div class="text-sm text-gray-600">推荐率</div>
+
+        <!-- 各模型表现 -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">🤖 各模型表现</h2>
+            <div class="grid md:grid-cols-3 gap-4" id="modelStats">
+                <div class="border p-4 rounded-lg">
+                    <div class="font-medium">OpenAI (GPT)</div>
+                    <div class="grid grid-cols-3 gap-2 mt-2 text-sm">
+                        <div><span class="text-green-600" id="openai-mentions">-</span> 提及</div>
+                        <div><span class="text-yellow-600" id="openai-citations">-</span> 引用</div>
+                        <div><span class="text-purple-600" id="openai-recommends">-</span> 推荐</div>
                     </div>
                 </div>
-                <div class="mt-4 p-4 bg-gray-100 rounded">
-                    <p><strong>品牌:</strong> <span id="resultBrand">-</span></p>
-                    <p><strong>域名:</strong> <span id="resultDomain">-</span></p>
-                    <p><strong>检测模型:</strong> GPT-4, Claude, Gemini</p>
+                <div class="border p-4 rounded-lg">
+                    <div class="font-medium">Claude</div>
+                    <div class="grid grid-cols-3 gap-2 mt-2 text-sm">
+                        <div><span class="text-green-600" id="claude-mentions">-</span> 提及</div>
+                        <div><span class="text-yellow-600" id="claude-citations">-</span> 引用</div>
+                        <div><span class="text-purple-600" id="claude-recommends">-</span> 推荐</div>
+                    </div>
                 </div>
-                <p class="mt-4 text-xs text-gray-500 text-center">* 此为演示模式，结果仅供参考</p>
+                <div class="border p-4 rounded-lg">
+                    <div class="font-medium">Gemini</div>
+                    <div class="grid grid-cols-3 gap-2 mt-2 text-sm">
+                        <div><span class="text-green-600" id="gemini-mentions">-</span> 提及</div>
+                        <div><span class="text-yellow-600" id="gemini-citations">-</span> 引用</div>
+                        <div><span class="text-purple-600" id="gemini-recommends">-</span> 推荐</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史趋势 -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">📈 历史趋势 (最近10次)</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">时间</th>
+                            <th class="px-4 py-2">版本</th>
+                            <th class="px-4 py-2">提及率</th>
+                            <th class="px-4 py-2">引用率</th>
+                            <th class="px-4 py-2">推荐率</th>
+                            <th class="px-4 py-2">趋势</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 配置信息 -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4">⚙️ 监测配置</h2>
+            <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div><strong>品牌:</strong> <span id="configBrand">Tripo3D</span></div>
+                <div><strong>域名:</strong> <span id="configDomain">tripo3d.ai</span></div>
+                <div><strong>关键词:</strong> <span id="configKeywords">AI 3D,text to 3D,image to 3D,3D generation</span></div>
+                <div><strong>扫描间隔:</strong> 15分钟</div>
             </div>
         </div>
     </main>
+
+    <footer class="bg-gray-800 text-white py-4 mt-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>GEO Monitoring System v<span id="version3">1.0.0</span> · Powered by OpenClaw</p>
+        </div>
+    </footer>
+
     <script>
-    document.getElementById('scanForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const brand = document.getElementById('brand').value;
-        const domain = document.getElementById('domain').value;
+    // 模拟数据（实际使用时应从API获取）
+    const mockData = {
+        "version": "1.0.0",
+        "lastUpdate": new Date().toISOString(),
+        "kpi": {
+            "mention_rate": 42.5,
+            "citation_rate": 18.3,
+            "recommendation_rate": 8.7,
+            "total_scans": 90,
+            "trend": "up"
+        },
+        "by_model": {
+            "openai": {"mentions": 15, "citations": 6, "recommendations": 3},
+            "claude": {"mentions": 12, "citations": 4, "recommendations": 2},
+            "gemini": {"mentions": 11, "citations": 3, "recommendations": 2}
+        },
+        "history": [
+            {"version": "1.0.0", "time": "2026-03-21 01:15", "mention": 42.5, "citation": 18.3, "recommend": 8.7, "trend": "up"},
+            {"version": "0.9.9", "time": "2026-03-21 01:00", "mention": 38.2, "citation": 15.1, "recommend": 7.2, "trend": "up"},
+            {"version": "0.9.8", "time": "2026-03-21 00:45", "mention": 35.0, "citation": 12.8, "recommend": 5.5, "trend": "stable"},
+            {"version": "0.9.7", "time": "2026-03-21 00:30", "mention": 36.5, "citation": 14.2, "recommend": 6.1, "trend": "down"},
+            {"version": "0.9.6", "time": "2026-03-21 00:15", "mention": 40.1, "citation": 16.5, "recommend": 7.8, "trend": "up"},
+        ]
+    };
+
+    function getTrendIcon(trend) {
+        if (trend === 'up') return '↑';
+        if (trend === 'down') return '↓';
+        return '→';
+    }
+
+    function getTrendClass(trend) {
+        if (trend === 'up') return 'trend-up';
+        if (trend === 'down') return 'trend-down';
+        return 'trend-stable';
+    }
+
+    function updateDisplay(data) {
+        // 更新版本
+        document.getElementById('version').textContent = data.version;
+        document.getElementById('version2').textContent = data.version;
+        document.getElementById('version3').textContent = data.version;
         
-        // 模拟检测
-        const mentionRate = Math.floor(Math.random() * 40) + 30;
-        const citationRate = Math.floor(Math.random() * 25) + 10;
-        const recommendRate = Math.floor(Math.random() * 20) + 5;
+        // 更新KPI
+        document.getElementById('mentionRate').textContent = data.kpi.mention_rate + '%';
+        document.getElementById('citationRate').textContent = data.kpi.citation_rate + '%';
+        document.getElementById('recommendRate').textContent = data.kpi.recommendation_rate + '%';
+        document.getElementById('totalScans').textContent = data.kpi.total_scans;
         
-        document.getElementById('mentionRate').textContent = mentionRate + '%';
-        document.getElementById('citationRate').textContent = citationRate + '%';
-        document.getElementById('recommendRate').textContent = recommendRate + '%';
-        document.getElementById('resultBrand').textContent = brand;
-        document.getElementById('resultDomain').textContent = domain;
+        // 更新趋势
+        const trendIcon = getTrendIcon(data.kpi.trend);
+        const trendClass = getTrendClass(data.kpi.trend);
+        document.getElementById('mentionTrend').innerHTML = `<span class="${trendClass}">${trendIcon}</span>`;
         
-        document.getElementById('result').classList.remove('hidden');
-        document.getElementById('result').scrollIntoView({behavior: 'smooth'});
-    });
+        // 更新时间
+        const lastTime = new Date(data.lastUpdate).toLocaleString('zh-CN');
+        document.getElementById('lastUpdate').textContent = '最后更新: ' + lastTime;
+        
+        // 更新模型统计
+        if (data.by_model) {
+            document.getElementById('openai-mentions').textContent = data.by_model.openai?.mentions || '-';
+            document.getElementById('openai-citations').textContent = data.by_model.openai?.citations || '-';
+            document.getElementById('openai-recommends').textContent = data.by_model.openai?.recommendations || '-';
+            
+            document.getElementById('claude-mentions').textContent = data.by_model.claude?.mentions || '-';
+            document.getElementById('claude-citations').textContent = data.by_model.claude?.citations || '-';
+            document.getElementById('claude-recommends').textContent = data.by_model.claude?.recommendations || '-';
+            
+            document.getElementById('gemini-mentions').textContent = data.by_model.gemini?.mentions || '-';
+            document.getElementById('gemini-citations').textContent = data.by_model.gemini?.citations || '-';
+            document.getElementById('gemini-recommends').textContent = data.by_model.gemini?.recommendations || '-';
+        }
+        
+        // 更新历史表格
+        const tbody = document.getElementById('historyTable');
+        tbody.innerHTML = '';
+        data.history.forEach(item => {
+            const row = `
+                <tr class="border-t">
+                    <td class="px-4 py-2">${item.time}</td>
+                    <td class="px-4 py-2 text-center">v${item.version}</td>
+                    <td class="px-4 py-2 text-center">${item.mention}%</td>
+                    <td class="px-4 py-2 text-center">${item.citation}%</td>
+                    <td class="px-4 py-2 text-center">${item.recommend}%</td>
+                    <td class="px-4 py-2 text-center"><span class="${getTrendClass(item.trend)}">${getTrendIcon(item.trend)}</span></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // 初始化
+    updateDisplay(mockData);
+    
+    // 每30秒刷新一次
+    setInterval(() => {
+        // 实际应用中这里应该调用API获取最新数据
+        console.log('Refreshing data...');
+    }, 30000);
     </script>
 </body>
 </html>
