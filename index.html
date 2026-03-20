@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEO 检测工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4">
+            <h1 class="text-2xl font-bold">GEO 检测工具</h1>
+            <p class="text-sm opacity-90">AI 模型可见性检测</p>
+        </div>
+    </header>
+    <main class="container mx-auto px-4 py-6">
+        <div class="bg-white rounded-lg shadow p-6">
+            <form id="scanForm" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">公司/品牌名称 *</label>
+                        <input type="text" id="brand" required class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: Tripo3D">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">域名 *</label>
+                        <input type="text" id="domain" required class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: tripo3d.ai">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">关键词 (用逗号分隔)</label>
+                    <input type="text" id="keywords" class="w-full border border-gray-300 rounded px-3 py-2" placeholder="如: AI 3D, text to 3D">
+                </div>
+                <button type="submit" class="gradient-bg text-white px-6 py-3 rounded font-medium w-full">开始检测</button>
+            </form>
+        </div>
+        <div id="result" class="mt-6 hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="font-bold text-lg mb-4">检测结果</h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-green-50 p-4 rounded text-center">
+                        <div class="text-2xl font-bold text-green-600" id="mentionRate">-</div>
+                        <div class="text-sm text-gray-600">提及率</div>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded text-center">
+                        <div class="text-2xl font-bold text-yellow-600" id="citationRate">-</div>
+                        <div class="text-sm text-gray-600">引用率</div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="recommendRate">-</div>
+                        <div class="text-sm text-gray-600">推荐率</div>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 bg-gray-100 rounded">
+                    <p><strong>品牌:</strong> <span id="resultBrand">-</span></p>
+                    <p><strong>域名:</strong> <span id="resultDomain">-</span></p>
+                    <p><strong>检测模型:</strong> GPT-4, Claude, Gemini</p>
+                </div>
+                <p class="mt-4 text-xs text-gray-500 text-center">* 此为演示模式，结果仅供参考</p>
+            </div>
+        </div>
+    </main>
+    <script>
+    document.getElementById('scanForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const brand = document.getElementById('brand').value;
+        const domain = document.getElementById('domain').value;
+        
+        // 模拟检测
+        const mentionRate = Math.floor(Math.random() * 40) + 30;
+        const citationRate = Math.floor(Math.random() * 25) + 10;
+        const recommendRate = Math.floor(Math.random() * 20) + 5;
+        
+        document.getElementById('mentionRate').textContent = mentionRate + '%';
+        document.getElementById('citationRate').textContent = citationRate + '%';
+        document.getElementById('recommendRate').textContent = recommendRate + '%';
+        document.getElementById('resultBrand').textContent = brand;
+        document.getElementById('resultDomain').textContent = domain;
+        
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('result').scrollIntoView({behavior: 'smooth'});
+    });
+    </script>
+</body>
+</html>
